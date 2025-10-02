@@ -1,0 +1,285 @@
+rule blackenergy2_Loose
+{
+	meta:
+		sample = "96326704266a158f1f497eccaa8a263866e78a9f72a19b239a4a0bebb892de65"
+
+	strings:
+		$gen_pe_check = {
+					50
+					FF 35 [4]
+					8D 85 [4]
+					50
+					E8 [4]
+					33 F6
+					39 75 ??
+					76 ??
+					8B 45 ??
+					03 C6
+					50
+					8D 85 [4]
+					50
+					E8 [4]
+					46
+					3B 75 ??
+					72 ??
+					8B 4D ??
+					B8 [4]
+					66 39 01
+					75
+                }
+
+	condition:
+		any of them
+
+}
+
+rule regin_stage2_Loose
+{
+	meta:
+        sample = "645cc7ad0ece68dbe5d1e2920687e3ad9cca8b5a70312abdfd8f8901038f76db"
+
+	strings:
+		$decrypt_pe_check = {
+				8B C8
+				83 E1 ??
+				8A 89 [4]
+				32 0C ??
+				32 C8
+				88 0C ??
+				40
+				3B 44 24 ??
+				72 ??
+				80 3A ??
+				75 ??
+				80 7A ?? ??
+				75
+		}
+
+	condition:
+		any of them
+
+}
+
+rule eagerbee_Loose
+{
+	meta:
+		sample = "8c9b5eca594f4d482f37b936dcdedfd8ea187e6f9361c11e2bcd2ab5625b5233"
+
+	strings:
+		$rtldecompress = {
+			4C 8B 8C 24 [4]
+			49 83 C1 14
+			48 8D 84 24 [4]
+			48 89 44 24 ??
+			8B 84 24 [4]
+			89 44 24 ??
+			41 B8 00 40 1F 00
+			48 8B 94 24 [4]
+			66 B9 02 00
+			48 8B 84 24 [4]
+			FF 90 [4]
+			89 84 24 [4]
+			83 BC 24 [4] 00
+			74 ??
+			48 C7 44 24 [5]
+			41 B9 [4]
+			4C 8D 44 24 ??
+			48 8D 94 24 [4]
+			48 C7 C1 [4]
+			48 8B 84 24 [4]
+			FF 90 [4]
+			E9
+		}
+				
+		$isdll = {
+			48 8B 84 24 [4]
+			48 89 84 24 [4]
+			48 8B 84 24 [4]
+			48 63 48 ??
+			48 8B 84 24 [4]
+			48 03 C1
+			48 89 84 24 [4]
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			25 [4]
+			85 C0
+			75
+		}
+				
+		$isexecutable = {
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			83 E0 02
+			85 C0
+			75
+		}
+				
+		$optheadersize = {
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			48 [5]
+			74
+		}
+
+	condition:
+		$rtldecompress and ($isdll or $isexecutable or $optheadersize)
+
+}
+
+rule sysmain_Loose
+{
+	meta:
+		sample = "d5e3122a263d3f66dcfa7c2fed25c2b8a3be725b2c934fa9d9ef4c5aefbc6cb9"
+
+	strings:
+		$module_offsets = {
+			68 [4]
+			FF 75 EC
+			E8 [4]
+			59
+			59
+			85 C0
+			74 ??
+			8B [5]
+			89 45 E8
+			FF 15 [4]
+			89 45 F0
+			E8 [4]
+			8B F8
+			85 FF
+			74 ??
+			83 7D E8 00
+			77 ??
+			57
+			6A 00
+			FF 75 F0
+			FF D3
+			EB ??
+			FF 75 E8
+			8D [5]
+			50
+			57
+			E8 [4]
+			57
+			85 C0
+			74
+		}
+
+	condition:
+		any of them
+
+}
+
+rule attor_Loose
+{
+	meta:
+		sample = "c2f984d9a56be12ddad8b87d6798305a07bf062ccf2f6dfbf57d57df56e19fe4"
+
+	strings:
+		$module_offsets = {
+			B9 [4]
+			33 C0
+			83 C4 04
+			F3 AB
+			8B 44 24 ??
+			5F
+			3B C3
+			74 ??
+			88 18
+			8B 54 24 ??
+			8B 06
+			81 C2 [4]
+			89 02
+			8B 4E ??
+			89 4A ??
+			8B 46 ??
+			89 42 ??
+			8B 4E ??
+			89 4A ??
+			8B 44 24 ??
+			8D 90 [4]
+			83 C0 04
+			52
+			6A 10
+			50
+			E8
+		}
+		$check_pe_nt = {
+			8B 45 ??
+			85 C0
+			74 ??
+			C7 45 [5]
+			66 81 38 4D 5A
+			75 ??
+			66 8B 48 ??
+			66 83 F9 ??
+			72 ??
+			66 81 F9 [2]
+			77 ??
+			8B 48 ??
+			81 F9 [4]
+			7F ??
+			03 C1
+			89 45 ??
+			81 38 [4]
+			75 ??
+			66 81 78 ?? (4C 01 | 64 86)
+			75 ??
+			66 81 78 ?? 0B (01 | 02)
+			C7 45 [5]
+			75
+        }
+		$call_entry_point = {
+			BF [4]
+			EB ??
+			56
+			E8 [4]
+			83 C4 04
+			85 C0
+			75 ??
+			BF [4]
+			EB ??
+			8B 40 ??
+			85 C0
+			75 ??
+			BF [4]
+			B3 01
+			EB ??
+			03 C6
+			C7 45 [5]
+			8B 4D ??
+			51
+			8B 55 ??
+			52
+			56
+			FF D0
+			8A D8
+			88 5D ??
+			84 DB
+			75 ??
+			BF
+		}
+		$get_data_directory = {
+			8B 75 ??
+			83 FE ??
+			73 ??
+			50
+			E8 [4]
+			83 C4 ??
+			85 C0
+			74 ??
+			C7 45 [5]
+			83 C0 ??
+			89 45 ??
+			8B 4D ??
+			85 C9
+			74 ??
+			8B 54 F0 ??
+			89 11
+			8B 04 F0
+		}
+
+	condition:
+		any of them
+
+}

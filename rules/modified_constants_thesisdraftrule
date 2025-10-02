@@ -1,0 +1,160 @@
+rule blackenergy2_Constants_Modified
+{
+	meta:
+		sample = "96326704266a158f1f497eccaa8a263866e78a9f72a19b239a4a0bebb892de65"
+
+	strings:
+		$gen_pe_check = { 
+			B? 4D 5A 00 00 
+			66 39 01
+			7?
+		}
+		$memmap_1 = { 
+			8B ?? 3C
+			03 ??
+			8B ?? 34 
+		}
+		$memmap_2 = { 39 ?? A0 00 00 00 }
+		$plugins_stackString = {
+			6A 70
+			58
+			6A 6C
+			66 89 ?? ??
+			58
+			6A 75
+			66 89 ?? ??
+			58
+			6A 67
+			66 89 ?? ??
+			58
+			6A 69
+			66 89 ?? ??
+			58
+			6A 6E
+			66 89 ?? ??
+			58
+			66 89 ?? ??
+			6A 73
+			58
+        }
+
+	condition:
+		uint16(0)==0x5a4d and all of them
+
+}
+
+rule regin_stage2_Constants_Modified
+{
+	meta:
+        sample = "645cc7ad0ece68dbe5d1e2920687e3ad9cca8b5a70312abdfd8f8901038f76db"
+
+	strings:
+		$decrypt_pe_check = {
+			80 3? 4D
+			7? ??
+			80 7? 01 5A
+			7?
+		}
+		$extended_attrs_struct = {
+			80 7? 05 01
+			(74 | 75) ??
+			80 7? 08 5F
+			(74 | 75)
+		}
+
+	condition:
+		uint16(0)==0x5a4d and all of them
+
+}
+
+rule eagerbee_Constants_Modified
+{
+	meta:
+		sample = "8c9b5eca594f4d482f37b936dcdedfd8ea187e6f9361c11e2bcd2ab5625b5233"
+
+	strings:
+		$rtldecompress_1 = { 41 B? 00 40 1F 00 }
+		$rtldecompress_2 = { 66 B? 02 00 }
+		$rtldecompress_3 = { 41 B? 00 80 00 00 }
+		$characteristics_dll = {
+			48 63 4? 3C
+			48 8B 84 ?? [4]
+			48 03 ??
+			48 89 84 ?? [4]
+			48 8B 84 ?? [4]
+			0F B7 40 16
+			25 00 20 00 00
+			85 ??
+			75 
+		}
+		$characteristics_executable = {
+			48 8B 84 ?? [4]
+			0F B7 40 16
+			83 ?? 02
+			85 ??
+			75
+		}
+		$optheadersize = {
+			48 8B 84 ?? [4]
+			0F B7 40 14
+			48 3D F0 00 00 00
+			74
+		}
+
+	condition:
+		uint16(0)==0x5a4d and all of them
+
+}
+
+rule sysmain_Constants_Modified
+{
+	meta:
+		sample = "d5e3122a263d3f66dcfa7c2fed25c2b8a3be725b2c934fa9d9ef4c5aefbc6cb9"
+
+	strings:
+		$module_offsets_1 = { 8B 8? 14 08 00 00 }
+		$module_offsets_2 = { 8D 8? 18 08 00 00 }
+		$vallocex_args = { 6A 04 68 00 10 00 00 8? ?? 02 5? 5? 5? FF }
+
+	condition:
+		uint16(0)==0x5a4d and all of them
+
+}
+
+rule attor_Constants_Modified
+{
+	meta:
+		sample = "c2f984d9a56be12ddad8b87d6798305a07bf062ccf2f6dfbf57d57df56e19fe4"
+
+	strings:
+		$module_offsets_1 = { B? 1A 04 00 00 }
+		$module_offsets_2 = { 81 C? 4C 10 00 00 }
+		$module_offsets_3 = { 8? 9? 4C 10 00 00 }
+		$check_pe_nt = {
+			66 81 3? 4D 5A
+			75 ??
+			66 ?? ?? 18
+			66 83 F? 0A
+			72 ??
+			66 81 F? 00 10
+			77 ??
+			8B ?? ??
+			81 F? 00 10 00 00
+			7F ??
+			?? ??
+			89 45 ??
+			81 3? 50 45 00 00
+			75 ??
+			66 81 78 ?? (4C 01 | 64 86)
+			75 ??
+			66 81 78 ?? 0B (01 | 02)
+        }
+		$call_entry_point_1 = { B? 57 00 00 00 }
+		$call_entry_point_2 = { B? 0B 00 00 00 }
+		$call_entry_point_3 = { B? 78 00 00 00 }
+		$call_entry_point_4 = { B? 5A 04 00 00 }
+
+	condition:
+		all of them
+
+}

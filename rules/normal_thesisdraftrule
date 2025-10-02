@@ -1,0 +1,431 @@
+rule blackenergy2_Normal
+{
+	meta:
+		sample = "96326704266a158f1f497eccaa8a263866e78a9f72a19b239a4a0bebb892de65"
+
+        /*
+        0x2220 50                            push eax
+        0x2221 FF3548A70010                  push dword ptr [0x1000a748]
+        0x2227 8D85F4FEFFFF                  lea eax, [ebp - 0x10c]
+        0x222d 50                            push eax
+        0x222e E86C330000                    call 0x559f
+        0x2233 33F6                          xor esi, esi
+        0x2235 397510                        cmp dword ptr [ebp + 0x10], esi
+        0x2238 7618                          jbe 0x2252
+        0x223a 8B4518                        mov eax, dword ptr [ebp + 0x18]
+        0x223d 03C6                          add eax, esi
+        0x223f 50                            push eax
+        0x2240 8D85F4FEFFFF                  lea eax, [ebp - 0x10c]
+        0x2246 50                            push eax
+        0x2247 E893330000                    call 0x55df
+        0x224c 46                            inc esi
+        0x224d 3B7510                        cmp esi, dword ptr [ebp + 0x10]
+        0x2250 72E8                          jb 0x223a
+        0x2252 8B4D18                        mov ecx, dword ptr [ebp + 0x18]
+        0x2255 B84D5A0000                    mov eax, 0x5a4d
+        0x225a 663901                        cmp word ptr [ecx], ax
+        0x225d 7538                          jne 0x2297
+         */
+	strings:
+		$gen_pe_check = {
+					50
+					FF 35 [4]
+					8D 85 [4]
+					50
+					E8 [4]
+					33 F6
+					39 75 ??
+					76 ??
+					8B 45 ??
+					03 C6
+					50
+					8D 85 [4]
+					50
+					E8 [4]
+					46
+					3B 75 ??
+					72 ??
+					8B 4D ??
+					B8 4D 5A 00 00
+					66 39 01
+					75
+                }
+
+	condition:
+		any of them
+
+}
+
+rule regin_stage2_Normal
+{
+	meta:
+        sample = "645cc7ad0ece68dbe5d1e2920687e3ad9cca8b5a70312abdfd8f8901038f76db"
+
+        /*
+        0x687 8BC8                          mov ecx, eax
+        0x689 83E107                        and ecx, 7 (xor key length, wildcarded)
+        0x68c 8A892A060100                  mov cl, byte ptr [ecx + 0x1062a]
+        0x692 320C10                        xor cl, byte ptr [eax + edx]
+        0x695 32C8                          xor cl, al
+        0x697 880C10                        mov byte ptr [eax + edx], cl
+        0x69a 40                            inc eax
+        0x69b 3B442404                      cmp eax, dword ptr [esp + 4]
+        0x69f 72E6                          jb 0x687
+        0x6a1 803A4D                        cmp byte ptr [edx], 0x4d
+        0x6a4 7527                          jne 0x6cd
+        0x6a6 807A015A                      cmp byte ptr [edx + 1], 0x5a
+        0x6aa 7521                          jne 0x6cd
+         */
+	strings:
+		$decrypt_pe_check = {
+				8B C8
+				83 E1 ??
+				8A 89 [4]
+				32 0C 10
+				32 C8
+				88 0C 10
+				40
+				3B 44 24 ??
+				72 ??
+				80 3A 4D
+				75 ??
+				80 7A ?? 5A
+				75
+		}
+
+	condition:
+		any of them
+
+}
+
+rule eagerbee_Normal
+{
+	meta:
+		sample = "8c9b5eca594f4d482f37b936dcdedfd8ea187e6f9361c11e2bcd2ab5625b5233"
+
+        /*
+        0x2a96 4C8B8C2410090000              mov r9, qword ptr [rsp + 0x910]
+        0x2a9e 4983C114                      add r9, 0x14
+        0x2aa2 488D84241C090000              lea rax, [rsp + 0x91c]
+        0x2aaa 4889442428                    mov qword ptr [rsp + 0x28], rax
+        0x2aaf 8B8424DC080000                mov eax, dword ptr [rsp + 0x8dc]
+        0x2ab6 89442420                      mov dword ptr [rsp + 0x20], eax
+        0x2aba 41B800401F00                  mov r8d, 0x1f4000
+        0x2ac0 488B942438090000              mov rdx, qword ptr [rsp + 0x938]
+        0x2ac8 66B90200                      mov cx, 2
+        0x2acc 488B842460060000              mov rax, qword ptr [rsp + 0x660]
+        0x2ad4 FF9084010000                  call qword ptr [rax + 0x184]
+        0x2ada 89842444090000                mov dword ptr [rsp + 0x944], eax
+        0x2ae1 83BC244409000000              cmp dword ptr [rsp + 0x944], 0
+        0x2ae9 743B                          je 0x2b26
+        0x2aeb 48C744245800000000            mov qword ptr [rsp + 0x58], 0
+        0x2af4 41B900800000                  mov r9d, 0x8000
+        0x2afa 4C8D442458                    lea r8, [rsp + 0x58]
+        0x2aff 488D942438090000              lea rdx, [rsp + 0x938]
+        0x2b07 48C7C1FFFFFFFF                mov rcx, 0xffffffffffffffff
+        0x2b0e 488B842460060000              mov rax, qword ptr [rsp + 0x660]
+        0x2b16 FF9024010000                  call qword ptr [rax + 0x124]
+        0x2b1c E9CA090000                    jmp 0x34eb
+         */
+		 /*
+        0x2bc6 4863483C                      movsxd rcx, dword ptr [rax + 0x3c]
+        0x2bca 488B842410090000              mov rax, qword ptr [rsp + 0x910]
+        0x2bd2 4803C1                        add rax, rcx
+        0x2bd5 48898424F0080000              mov qword ptr [rsp + 0x8f0], rax
+        0x2bdd 488B8424F0080000              mov rax, qword ptr [rsp + 0x8f0]
+        0x2be5 0FB74016                      movzx eax, word ptr [rax + 0x16]
+        0x2be9 2500200000                    and eax, 0x2000
+        0x2bee 85C0                          test eax, eax
+        0x2bf0 750A                          jne 0x2bfc
+        0x2bf2 E9F4080000                    jmp 0x34eb
+        0x2bf7 E9EF080000                    jmp 0x34eb
+        0x2bfc 488B8424F0080000              mov rax, qword ptr [rsp + 0x8f0]
+        0x2c04 0FB74016                      movzx eax, word ptr [rax + 0x16]
+        0x2c08 83E002                        and eax, 2
+        0x2c0b 85C0                          test eax, eax
+        0x2c0d 750A                          jne 0x2c19
+        0x2c0f E9D7080000                    jmp 0x34eb
+        0x2c14 E9D2080000                    jmp 0x34eb
+        0x2c19 488B8424F0080000              mov rax, qword ptr [rsp + 0x8f0]
+        0x2c21 0FB74014                      movzx eax, word ptr [rax + 0x14]
+        0x2c25 483DF0000000                  cmp rax, 0xf0
+        0x2c2b 740A                          je 0x2c37
+         */
+	strings:
+		$rtldecompress = {
+			4C 8B 8C 24 [4]
+			49 83 C1 14
+			48 8D 84 24 [4]
+			48 89 44 24 ??
+			8B 84 24 [4]
+			89 44 24 ??
+			41 B8 00 40 1F 00
+			48 8B 94 24 [4]
+			66 B9 02 00
+			48 8B 84 24 [4]
+			FF 90 [4]
+			89 84 24 [4]
+			83 BC 24 [4] 00
+			74 ??
+			48 C7 44 24 ?? 00 00 00 00
+			41 B9 00 80 00 00
+			4C 8D 44 24 ??
+			48 8D 94 24 [4]
+			48 C7 C1 FF FF FF FF
+			48 8B 84 24 [4]
+			FF 90 [4]
+			E9
+		}
+				
+		$isdll = {
+			48 8B 84 24 [4]
+			48 89 84 24 [4]
+			48 8B 84 24 [4]
+			48 63 48 ??
+			48 8B 84 24 [4]
+			48 03 C1
+			48 89 84 24 [4]
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			25 00 20 00 00
+			85 C0
+			75
+		}
+				
+		$isexecutable = {
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			83 E0 02
+			85 C0
+			75
+		}
+				
+		$optheadersize = {
+			48 8B 84 24 [4]
+			0F B7 40 ??
+			48 3D F0 00 00 00
+			74
+		}
+
+	condition:
+		$rtldecompress and ($isdll or $isexecutable or $optheadersize)
+
+}
+
+rule sysmain_Normal
+{
+	meta:
+		sample = "d5e3122a263d3f66dcfa7c2fed25c2b8a3be725b2c934fa9d9ef4c5aefbc6cb9"
+
+        /*
+        0x252d 68109A0110                    push 0x10019a10
+        0x2532 FF75EC                        push dword ptr [ebp - 0x14]
+        0x2535 E862CF0000                    call 0xf49c
+        0x253a 59                            pop ecx
+        0x253b 59                            pop ecx
+        0x253c 85C0                          test eax, eax
+        0x253e 745B                          je 0x259b
+        0x2540 8B8614080000                  mov eax, dword ptr [esi + 0x814]
+        0x2546 8945E8                        mov dword ptr [ebp - 0x18], eax
+        0x2549 FF1540700110                  call dword ptr [0x10017040]
+        0x254f 8945F0                        mov dword ptr [ebp - 0x10], eax
+        0x2552 E8E0020000                    call 0x2837
+        0x2557 8BF8                          mov edi, eax
+        0x2559 85FF                          test edi, edi
+        0x255b 743E                          je 0x259b
+        0x255d 837DE800                      cmp dword ptr [ebp - 0x18], 0
+        0x2561 770A                          ja 0x256d
+        0x2563 57                            push edi
+        0x2564 6A00                          push 0
+        0x2566 FF75F0                        push dword ptr [ebp - 0x10]
+        0x2569 FFD3                          call ebx
+        0x256b EB2E                          jmp 0x259b
+        0x256d FF75E8                        push dword ptr [ebp - 0x18]
+        0x2570 8D8618080000                  lea eax, [esi + 0x818]
+        0x2576 50                            push eax
+        0x2577 57                            push edi
+        0x2578 E854F2FFFF                    call 0x17d1
+        0x257d 57                            push edi
+        0x257e 85C0                          test eax, eax
+        0x2580 74E2                          je 0x2564
+         */
+	strings:
+		$module_offsets = {
+			68 10 9A 01 10
+			FF 75 EC
+			E8 [4]
+			59
+			59
+			85 C0
+			74 ??
+			8B 86 14 08 00 00
+			89 45 E8
+			FF 15 [4]
+			89 45 F0
+			E8 [4]
+			8B F8
+			85 FF
+			74 ??
+			83 7D E8 00
+			77 ??
+			57
+			6A 00
+			FF 75 F0
+			FF D3
+			EB ??
+			FF 75 E8
+			8D 86 18 08 00 00
+			50
+			57
+			E8 [4]
+			57
+			85 C0
+			74
+		}
+
+	condition:
+		any of them
+
+}
+
+rule attor_Normal
+{
+	meta:
+		sample = "c2f984d9a56be12ddad8b87d6798305a07bf062ccf2f6dfbf57d57df56e19fe4"
+
+	/*
+	0x1e9c B91A040000                    mov ecx, 0x41a
+	0x1ea1 33C0                          xor eax, eax
+	0x1ea3 83C404                        add esp, 4
+	0x1ea6 F3AB                          rep stosd dword ptr es:[edi], eax
+	0x1ea8 8B44240C                      mov eax, dword ptr [esp + 0xc]
+	0x1eac 5F                            pop edi
+	0x1ead 3BC3                          cmp eax, ebx
+	0x1eaf 7446                          je 0x1ef7
+	0x1eb1 8818                          mov byte ptr [eax], bl
+	0x1eb3 8B542408                      mov edx, dword ptr [esp + 8]
+	0x1eb7 8B06                          mov eax, dword ptr [esi]
+	0x1eb9 81C24C100000                  add edx, 0x104c
+	0x1ebf 8902                          mov dword ptr [edx], eax
+	0x1ec1 8B4E04                        mov ecx, dword ptr [esi + 4]
+	0x1ec4 894A04                        mov dword ptr [edx + 4], ecx
+	0x1ec7 8B4608                        mov eax, dword ptr [esi + 8]
+	0x1eca 894208                        mov dword ptr [edx + 8], eax
+	0x1ecd 8B4E0C                        mov ecx, dword ptr [esi + 0xc]
+	0x1ed0 894A0C                        mov dword ptr [edx + 0xc], ecx
+	0x1ed3 8B442408                      mov eax, dword ptr [esp + 8]
+	0x1ed7 8D904C100000                  lea edx, [eax + 0x104c]
+	0x1edd 83C004                        add eax, 4
+	0x1ee0 52                            push edx
+	0x1ee1 6A10                          push 0x10
+	0x1ee3 50                            push eax
+	0x1ee4 E847870000                    call 0xa630
+	 */
+	strings:
+		$module_offsets = {
+			B9 1A 04 00 00
+			33 C0
+			83 C4 04
+			F3 AB
+			8B 44 24 ??
+			5F
+			3B C3
+			74 ??
+			88 18
+			8B 54 24 ??
+			8B 06
+			81 C2 4C 10 00 00
+			89 02
+			8B 4E ??
+			89 4A ??
+			8B 46 ??
+			89 42 ??
+			8B 4E ??
+			89 4A ??
+			8B 44 24 ??
+			8D 90 [4]
+			83 C0 04
+			52
+			6A 10
+			50
+			E8
+		}
+		$check_pe_nt = {
+			8B 45 ??
+			85 C0
+			74 ??
+			C7 45 ?? 00 00 00 00
+			66 81 38 4D 5A
+			75 ??
+			66 8B 48 ??
+			66 83 F9 0A
+			72 ??
+			66 81 F9 00 10
+			77 ??
+			8B 48 ??
+			81 F9 00 10 00 00
+			7F ??
+			03 C1
+			89 45 ??
+			81 38 50 45 00 00
+			75 ??
+			66 81 78 ?? (4C 01 | 64 86)
+			75 ??
+			66 81 78 ?? 0B (01 | 02)
+			C7 45 ?? FF FF FF FF
+			75
+        }
+		$call_entry_point = {
+			BF 57 00 00 00
+			EB ??
+			56
+			E8 [4]
+			83 C4 04
+			85 C0
+			75 ??
+			BF 0B 00 00 00
+			EB ??
+			8B 40 ??
+			85 C0
+			75 ??
+			BF 78 00 00 00
+			B3 01
+			EB ??
+			03 C6
+			C7 45 ?? 00 00 00 00
+			8B 4D ??
+			51
+			8B 55 ??
+			52
+			56
+			FF D0
+			8A D8
+			88 5D ??
+			84 DB
+			75 ??
+			BF 5A 04 00 00
+		}
+		$get_data_directory = {
+			8B 75 ??
+			83 FE 10
+			73 ??
+			50
+			E8 [4]
+			83 C4 04
+			85 C0
+			74 ??
+			C7 45 ?? 00 00 00 00
+			83 C0 78
+			89 45 ??
+			8B 4D ??
+			85 C9
+			74 ??
+			8B 54 F0 ??
+			89 11
+			8B 04 F0
+		}
+
+	condition:
+		any of them
+
+}
